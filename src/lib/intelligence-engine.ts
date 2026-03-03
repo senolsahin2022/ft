@@ -805,8 +805,13 @@ export function buildIntelligenceReport(
     // injury impact: 100 = sağlıklı, aşağı düştükçe takım zayıflıyor
     const injuryImpact = Math.max(0, 100 - (data.injuries?.length || 0) * 12);
 
-    // Weighted overall score
-    const overallScore =
+    // Weighted overall score - Normalized to team-specific weights
+    const teamSpecificWeightsSum = 
+      weights.financial + weights.morale + weights.coach + weights.squad + 
+      weights.injury + weights.discipline + weights.form + weights.homeAway + 
+      weights.giantKiller;
+
+    const rawOverallScore =
       financial.score            * weights.financial +
       morale.score               * weights.morale +
       coach.score                * weights.coach +
@@ -817,6 +822,10 @@ export function buildIntelligenceReport(
       formAnalysis.homeAwayScore * weights.homeAway +
       giantKiller.score          * weights.giantKiller;
 
+    const overallScore = teamSpecificWeightsSum > 0 
+      ? rawOverallScore / teamSpecificWeightsSum 
+      : rawOverallScore;
+
     return {
       teamId,
       teamName,
@@ -824,7 +833,7 @@ export function buildIntelligenceReport(
       moraleScore: morale.score,
       coachStabilityScore: coach.score,
       squadDepthScore: squad.score,
-        injuryImpactScore: injuryImpact,
+      injuryImpactScore: injuryImpact,
       formScore: formAnalysis.formScore,
       homeAwayScore: formAnalysis.homeAwayScore,
       disciplineScore: discipline.score,
