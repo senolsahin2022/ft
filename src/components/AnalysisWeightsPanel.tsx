@@ -36,12 +36,13 @@ export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }:
     { key: 'morale', label: 'Takım Morali', description: 'Son maçlardaki galibiyet/mağlubiyet serilerinin etkisi' },
     { key: 'form', label: 'Genel Form', description: 'Takımın son 5 maçtaki puan ortalaması ve gol gücü' },
     { key: 'coach', label: 'Teknik Direktör', description: 'Hocanın görev süresi, tecrübesi ve başarı oranı' },
+    { key: 'giantKiller', label: 'Zorluk Derecesi', description: 'Takımın ligin devlerine (top 5) karşı gösterdiği performans katsayısı' },
     { key: 'financial', label: 'Mali Sağlık', description: 'Transfer harcamaları ve lig pozisyonuna göre ekonomik durum' },
     { key: 'squad', label: 'Kadro Derinliği', description: 'Yedek kulübesi zenginliği ve alternatif oyuncu kalitesi' },
     { key: 'injury', label: 'Sakatlık Etkisi', description: 'Eksik oyuncuların ve yıldız sakatlıklarının takıma darbesi' },
     { key: 'homeAway', label: 'Saha Avantajı', description: 'Ev sahibi/deplasman performans farkları' },
     { key: 'h2h', label: 'H2H Analizi', description: 'İki takımın geçmişteki kafa kafaya maç sonuçlarının psikolojik etkisi' },
-    { key: 'discipline', label: 'Disiplin/Zakat', description: 'Kart cezaları ve fair-play puanının etkisi' },
+    { key: 'discipline', label: 'Disiplin/Fair-Play', description: 'Kart cezaları ve fair-play puanının etkisi' },
   ];
 
   return (
