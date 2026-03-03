@@ -78,6 +78,8 @@ export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }:
     { key: 'homeAway', label: 'Saha Avantajı', description: 'Ev sahibi/deplasman performans farkları' },
     { key: 'h2h', label: 'H2H Analizi', description: 'İki takımın geçmişteki kafa kafaya maç sonuçlarının psikolojik etkisi' },
     { key: 'discipline', label: 'Disiplin/Fair-Play', description: 'Kart cezaları ve fair-play puanının etkisi' },
+    { key: 'apiComparison', label: 'API İstatistik Ağırlığı', description: 'API-Football\'un hücum karşılaştırma verilerinin final tahmindeki etkisi' },
+    { key: 'apiWinner', label: 'API Favori Bonusu', description: 'API-Football\'un favori gördüğü takıma verdiği ek puan (Galibiyet Bonusu)' },
   ];
 
   return (
