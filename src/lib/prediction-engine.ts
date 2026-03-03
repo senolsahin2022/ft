@@ -107,30 +107,36 @@ function calculateExpectedGoals(
 
 function applyIntelligenceModifier(
   baseXG: number,
-  intelligence: IntelligenceReport
+  intelligence: IntelligenceReport,
+  weights: AnalysisWeights = DEFAULT_WEIGHTS
 ): number {
   let modifier = 1.0;
 
-  // Morale impact
-  if (intelligence.moraleScore > 75) modifier *= 1.15;
-  else if (intelligence.moraleScore > 60) modifier *= 1.05;
-  else if (intelligence.moraleScore < 40) modifier *= 0.85;
-  else if (intelligence.moraleScore < 25) modifier *= 0.75;
+  // Morale impact (base 0.22)
+  const moraleImpact = (weights.morale / DEFAULT_WEIGHTS.morale);
+  if (intelligence.moraleScore > 75) modifier *= (1 + 0.15 * moraleImpact);
+  else if (intelligence.moraleScore > 60) modifier *= (1 + 0.05 * moraleImpact);
+  else if (intelligence.moraleScore < 40) modifier *= (1 - 0.15 * moraleImpact);
+  else if (intelligence.moraleScore < 25) modifier *= (1 - 0.25 * moraleImpact);
 
-  // Financial crisis reduces performance
-  if (intelligence.financialScore < 40) modifier *= 0.88;
-  else if (intelligence.financialScore < 55) modifier *= 0.94;
+  // Financial crisis reduces performance (base 0.12)
+  const financialImpact = (weights.financial / DEFAULT_WEIGHTS.financial);
+  if (intelligence.financialScore < 40) modifier *= (1 - 0.12 * financialImpact);
+  else if (intelligence.financialScore < 55) modifier *= (1 - 0.06 * financialImpact);
 
-  // Coach instability
-  if (intelligence.coachStabilityScore < 40) modifier *= 0.90;
-  else if (intelligence.coachStabilityScore > 80) modifier *= 1.08;
+  // Coach instability (base 0.13)
+  const coachImpact = (weights.coach / DEFAULT_WEIGHTS.coach);
+  if (intelligence.coachStabilityScore < 40) modifier *= (1 - 0.10 * coachImpact);
+  else if (intelligence.coachStabilityScore > 80) modifier *= (1 + 0.08 * coachImpact);
 
-  // Injury impact
-  if (intelligence.injuryImpactScore < 40) modifier *= 0.80;
-  else if (intelligence.injuryImpactScore < 60) modifier *= 0.90;
+  // Injury impact (base 0.11)
+  const injuryImpact = (weights.injury / DEFAULT_WEIGHTS.injury);
+  if (intelligence.injuryImpactScore < 40) modifier *= (1 - 0.20 * injuryImpact);
+  else if (intelligence.injuryImpactScore < 60) modifier *= (1 - 0.10 * injuryImpact);
 
-  // Discipline (red card risk affects performance)
-  if (intelligence.disciplineScore < 50) modifier *= 0.93;
+  // Discipline (base 0.08)
+  const disciplineImpact = (weights.discipline / DEFAULT_WEIGHTS.discipline);
+  if (intelligence.disciplineScore < 50) modifier *= (1 - 0.07 * disciplineImpact);
 
   return Math.max(0.2, baseXG * modifier);
 }
