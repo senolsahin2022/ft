@@ -98,55 +98,81 @@ export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }:
         </div>
 
         {/* Preset Management */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-gray-800/50 rounded-lg border border-gray-800">
-          <div className="relative">
-            <button
-              onClick={() => setShowPresets(!showPresets)}
-              className="w-full flex items-center justify-between bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-300 hover:border-gray-500 transition-colors"
-            >
-              <div className="flex items-center gap-2">
-                <Settings size={14} className="text-gray-500" />
-                <span>{presets.length > 0 ? 'Kayıtlı Senaryolar' : 'Kayıtlı Senaryo Yok'}</span>
-              </div>
-              <ChevronDown size={14} className={`transition-transform ${showPresets ? 'rotate-180' : ''}`} />
-            </button>
-            
-            {showPresets && presets.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-gray-900 border border-gray-700 rounded-lg shadow-2xl z-20 overflow-hidden">
-                {presets.map((p) => (
-                  <button
-                    key={p.name}
-                    onClick={() => loadPreset(p)}
-                    className="w-full flex items-center justify-between px-3 py-2 text-xs text-gray-300 hover:bg-gray-800 transition-colors group"
-                  >
-                    <span>{p.name}</span>
-                    <Trash2
-                      size={12}
-                      className="text-gray-600 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={(e) => deletePreset(e, p.name)}
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
+        <div className="p-3 bg-gray-800/30 rounded-lg border border-gray-800/50 space-y-3">
+          <div className="flex items-center gap-2 mb-1">
+            <Save size={14} className="text-blue-400" />
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Senaryo Kayıt ve Seçim</span>
           </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="relative">
+              <button
+                onClick={() => setShowPresets(!showPresets)}
+                className="w-full flex items-center justify-between bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-300 hover:border-blue-500/50 hover:bg-gray-900/80 transition-all"
+              >
+                <div className="flex items-center gap-2">
+                  <Settings size={14} className="text-blue-500" />
+                  <span className="truncate">{presets.length > 0 ? 'Senaryo Seç...' : 'Kayıtlı Senaryo Yok'}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {presets.length > 0 && (
+                    <span className="bg-blue-900/50 text-blue-400 text-[9px] font-bold px-1.5 rounded-full border border-blue-800/50">
+                      {presets.length}
+                    </span>
+                  )}
+                  <ChevronDown size={14} className={`text-gray-500 transition-transform ${showPresets ? 'rotate-180' : ''}`} />
+                </div>
+              </button>
+              
+              {showPresets && presets.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-gray-900 border border-gray-700 rounded-lg shadow-2xl z-30 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="max-h-48 overflow-y-auto">
+                    {presets.map((p) => (
+                      <div
+                        key={p.name}
+                        onClick={() => loadPreset(p)}
+                        className="w-full flex items-center justify-between px-3 py-2.5 text-xs text-gray-300 hover:bg-blue-600/10 hover:text-white transition-colors cursor-pointer group border-b border-gray-800 last:border-0"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                          <span className="font-medium">{p.name}</span>
+                        </div>
+                        <button
+                          onClick={(e) => deletePreset(e, p.name)}
+                          className="p-1 hover:bg-red-900/30 rounded text-gray-600 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              placeholder="Senaryo ismi..."
-              value={newPresetName}
-              onChange={(e) => setNewPresetName(e.target.value)}
-              className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
-            />
-            <button
-              onClick={savePreset}
-              disabled={!newPresetName.trim()}
-              className="bg-blue-600/20 border border-blue-500/50 text-blue-400 p-2 rounded-lg hover:bg-blue-600 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-              title="Senaryoyu Kaydet"
-            >
-              <Save size={16} />
-            </button>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  placeholder="Yeni senaryo adı..."
+                  value={newPresetName}
+                  onChange={(e) => setNewPresetName(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && savePreset()}
+                  className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                />
+              </div>
+              <button
+                onClick={savePreset}
+                disabled={!newPresetName.trim()}
+                className="bg-blue-600 hover:bg-blue-500 disabled:bg-gray-800 disabled:text-gray-600 text-white p-2 rounded-lg shadow-lg shadow-blue-900/20 transition-all active:scale-95 group"
+                title="Senaryoyu Kaydet"
+              >
+                <Save size={16} className="group-hover:scale-110 transition-transform" />
+              </button>
+            </div>
+          </div>
+          <div className="text-[9px] text-gray-500 italic px-1">
+            * Ayarlar tarayıcınıza kaydedilir ve istediğiniz zaman tekrar yükleyebilirsiniz.
           </div>
         </div>
       </div>
