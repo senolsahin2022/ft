@@ -334,12 +334,13 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   homeXG = applyIntelligenceModifier(homeXG, homeIntelligence, weights);
   awayXG = applyIntelligenceModifier(awayXG, awayIntelligence, weights);
 
-  // Cross-team suppression (strong team reduces opponent xG)
+  // Cross-team suppression (strong team reduces opponent xG) - More aggressive impact
   const homeOverallImpact = (homeIntelligence.overallScore - 50) / 100;
   const awayOverallImpact = (awayIntelligence.overallScore - 50) / 100;
   
-  if (homeOverallImpact > 0) awayXG *= (1 - homeOverallImpact * 0.2);
-  if (awayOverallImpact > 0) homeXG *= (1 - awayOverallImpact * 0.2);
+  // If a team is "dişli" (tough), it should suppress the opponent's scoring chance
+  if (homeOverallImpact > 0) awayXG *= (1 - homeOverallImpact * 0.4);
+  if (awayOverallImpact > 0) homeXG *= (1 - awayOverallImpact * 0.4);
 
   // H2H adjustment
   const h2h = analyzeH2H(includeH2H ? input.h2hFixtures : [], homeTeamId, awayTeamId);
