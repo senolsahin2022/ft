@@ -164,14 +164,14 @@ function SignalBadge({ signal }: { signal: Signal }) {
 
 function IntelligenceCard({ report, isHome }: { report: IntelligenceReport; isHome: boolean }) {
   const [expanded, setExpanded] = useState(false);
-  const radarData = [
-    { subject: 'Form', A: report.formScore },
-    { subject: 'Moral', A: report.moraleScore },
-    { subject: 'Zorluk', A: report.giantKillerScore },
-    { subject: 'Teknik Dir.', A: report.coachStabilityScore },
-    { subject: 'Kadro', A: report.squadDepthScore },
-    { subject: 'Disiplin', A: report.disciplineScore },
-  ];
+    const radarData = [
+      { subject: 'Form', A: report.formScore },
+      { subject: 'Moral', A: report.moraleScore },
+      { subject: 'Dev Katili', A: report.giantKillerScore },
+      { subject: 'Teknik Dir.', A: report.coachStabilityScore },
+      { subject: 'Kadro', A: report.squadDepthScore },
+      { subject: 'Disiplin', A: report.disciplineScore },
+    ];
 
   const color = isHome ? '#3b82f6' : '#ef4444';
   const bgGrad = isHome
