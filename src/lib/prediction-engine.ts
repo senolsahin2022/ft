@@ -353,11 +353,13 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   homeXG *= (1 + (h2h.homeAdvantage * h2hWeightImpact) / 100);
   awayXG *= (1 + (h2h.awayAdvantage * h2hWeightImpact) / 100);
 
-    // Blend with API prediction if available
+    // Blend with API prediction if available - Dynamically weighted
     if (input.apiPrediction?.predictions) {
       const apiWinner = input.apiPrediction.predictions?.winner?.id;
-      if (apiWinner === homeTeamId) homeXG *= 1.08;
-      else if (apiWinner === awayTeamId) awayXG *= 1.08;
+      // apiWinner weight controls the 8% bonus
+      const winnerBonus = (weights.apiWinner / DEFAULT_WEIGHTS.apiWinner) * 0.08;
+      if (apiWinner === homeTeamId) homeXG *= (1 + winnerBonus);
+      else if (apiWinner === awayTeamId) awayXG *= (1 + winnerBonus);
 
       const comparison = input.apiPrediction.comparison;
       if (comparison) {
@@ -366,10 +368,16 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
         const total = rawHome + rawAway || 100;
         const homeAttackShare = rawHome / total;
         const awayAttackShare = rawAway / total;
-        homeXG = homeXG * 0.70 + homeXG * (homeAttackShare * 2) * 0.30;
-        awayXG = awayXG * 0.70 + awayXG * (awayAttackShare * 2) * 0.30;
+        
+        // apiComparison weight controls the 30% influence
+        const apiInfluence = (weights.apiComparison / DEFAULT_WEIGHTS.apiComparison) * 0.30;
+        const baseInfluence = 1 - apiInfluence;
+        
+        homeXG = homeXG * baseInfluence + homeXG * (homeAttackShare * 2) * apiInfluence;
+        awayXG = awayXG * baseInfluence + awayXG * (awayAttackShare * 2) * apiInfluence;
       }
     }
+
 
   // Build score probability matrix
   const scoreMatrix = buildScoreMatrix(homeXG, awayXG);
