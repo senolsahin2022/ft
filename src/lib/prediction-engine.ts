@@ -112,24 +112,29 @@ function applyIntelligenceModifier(
 ): number {
   let modifier = 1.0;
 
-  // Morale impact (base 0.22)
+  // Morale impact (base 0.20)
   const moraleImpact = (weights.morale / DEFAULT_WEIGHTS.morale);
   if (intelligence.moraleScore > 75) modifier *= (1 + 0.15 * moraleImpact);
   else if (intelligence.moraleScore > 60) modifier *= (1 + 0.05 * moraleImpact);
   else if (intelligence.moraleScore < 40) modifier *= (1 - 0.15 * moraleImpact);
   else if (intelligence.moraleScore < 25) modifier *= (1 - 0.25 * moraleImpact);
 
-  // Financial crisis reduces performance (base 0.12)
+  // Financial impact (base 0.10)
   const financialImpact = (weights.financial / DEFAULT_WEIGHTS.financial);
   if (intelligence.financialScore < 40) modifier *= (1 - 0.12 * financialImpact);
   else if (intelligence.financialScore < 55) modifier *= (1 - 0.06 * financialImpact);
 
-  // Coach instability (base 0.13)
+  // Coach instability (base 0.11)
   const coachImpact = (weights.coach / DEFAULT_WEIGHTS.coach);
   if (intelligence.coachStabilityScore < 40) modifier *= (1 - 0.10 * coachImpact);
   else if (intelligence.coachStabilityScore > 80) modifier *= (1 + 0.08 * coachImpact);
 
-  // Injury impact (base 0.11)
+  // Squad depth impact (base 0.10)
+  const squadImpact = (weights.squad / DEFAULT_WEIGHTS.squad);
+  if (intelligence.squadDepthScore > 80) modifier *= (1 + 0.08 * squadImpact);
+  else if (intelligence.squadDepthScore < 40) modifier *= (1 - 0.12 * squadImpact);
+
+  // Injury impact (base 0.10)
   const injuryImpact = (weights.injury / DEFAULT_WEIGHTS.injury);
   if (intelligence.injuryImpactScore < 40) modifier *= (1 - 0.20 * injuryImpact);
   else if (intelligence.injuryImpactScore < 60) modifier *= (1 - 0.10 * injuryImpact);
@@ -137,6 +142,16 @@ function applyIntelligenceModifier(
   // Discipline (base 0.08)
   const disciplineImpact = (weights.discipline / DEFAULT_WEIGHTS.discipline);
   if (intelligence.disciplineScore < 50) modifier *= (1 - 0.07 * disciplineImpact);
+
+  // Form impact (base 0.11)
+  const formImpact = (weights.form / DEFAULT_WEIGHTS.form);
+  if (intelligence.formScore > 75) modifier *= (1 + 0.12 * formImpact);
+  else if (intelligence.formScore < 35) modifier *= (1 - 0.12 * formImpact);
+
+  // Home/Away impact (base 0.10)
+  const homeAwayImpact = (weights.homeAway / DEFAULT_WEIGHTS.homeAway);
+  if (intelligence.homeAwayScore > 70) modifier *= (1 + 0.10 * homeAwayImpact);
+  else if (intelligence.homeAwayScore < 30) modifier *= (1 - 0.10 * homeAwayImpact);
 
   return Math.max(0.2, baseXG * modifier);
 }
