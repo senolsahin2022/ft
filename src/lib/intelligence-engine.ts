@@ -688,7 +688,8 @@ export function buildIntelligenceReport(
     squad: any[];
     players: any[];
     recentFixtures: any[];
-  }
+  },
+  weights: AnalysisWeights = DEFAULT_WEIGHTS
 ): IntelligenceReport {
   const financial = analyzeFinancialHealth(data.transfers, data.teamStats, data.standings, teamId);
   const morale = analyzeMorale(data.teamStats, data.recentFixtures, data.injuries);
@@ -718,16 +719,16 @@ export function buildIntelligenceReport(
     // injury impact: 100 = sağlıklı, aşağı düştükçe takım zayıflıyor
     const injuryImpact = Math.max(0, 100 - (data.injuries?.length || 0) * 12);
 
-    // Weighted overall score (toplam = 1.0)
+    // Weighted overall score
     const overallScore =
-      financial.score    * 0.12 +
-      morale.score       * 0.22 +
-      coach.score        * 0.13 +
-      squad.score        * 0.12 +
-      injuryImpact       * 0.11 +
-      discipline.score   * 0.08 +
-      formAnalysis.formScore     * 0.12 +
-      formAnalysis.homeAwayScore * 0.10;
+      financial.score            * weights.financial +
+      morale.score               * weights.morale +
+      coach.score                * weights.coach +
+      squad.score                * weights.squad +
+      injuryImpact               * weights.injury +
+      discipline.score           * weights.discipline +
+      formAnalysis.formScore     * weights.form +
+      formAnalysis.homeAwayScore * weights.homeAway;
 
   return {
     teamId,
