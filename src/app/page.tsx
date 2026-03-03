@@ -212,7 +212,7 @@ function IntelligenceCard({ report, isHome }: { report: IntelligenceReport; isHo
 
       <div className="space-y-1 mb-3">
         <ScoreBar value={report.moraleScore} label="Moral" color="bg-purple-500" />
-        <ScoreBar value={report.giantKillerScore} label="Zorluk Derecesi" color="bg-cyan-500" />
+        <ScoreBar value={report.giantKillerScore} label="Dev Katili" color="bg-cyan-500" />
         <ScoreBar value={report.financialScore} label="Mali Sağlık" color="bg-green-500" />
         <ScoreBar value={report.coachStabilityScore} label="Teknik Direktör" color="bg-blue-500" />
         <ScoreBar value={report.injuryImpactScore} label="Sakatlık Durumu" color="bg-orange-500" />
