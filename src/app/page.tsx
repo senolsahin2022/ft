@@ -846,11 +846,11 @@ function AnalysisLogicDetail() {
       description: 'Mali sağlık (maaş ödemeleri), moral (seriler), teknik direktör istikrarı ve kadro derinliği analize dahil edilir. Örneğin, finansal kriz yaşayan takımların performansında %12\'ye varan düşüş uygulanır.',
       icon: <Brain className="text-purple-400" size={14} />,
     },
-    {
-      title: 'Zorluk Derecesi (Giant Killer)',
-      description: 'Takımların ligin devlerine (ilk 5) karşı gösterdiği performans otomatik olarak analiz edilir. Devlerden puan alan takımların "dişli" katsayısı artırılır.',
-      icon: <Zap className="text-cyan-400" size={14} />,
-    },
+      {
+        title: 'Dev Katili (Zorluk Derecesi)',
+        description: 'Takımların ligin devlerine (ilk 5) karşı gösterdiği performans otomatik olarak analiz edilir. Devlerden puan alan takımların "dişli" katsayısı artırılır.',
+        icon: <Zap className="text-cyan-400" size={14} />,
+      },
     {
       title: 'H2H (Kafa Kafaya) Psikolojik Üstünlük',
       description: 'İki takım arasındaki son 10 maçın sonuçları, "psikolojik katsayı" olarak xG değerine eklenir. Eğer H2H devre dışı bırakılırsa bu katsayı nötr kabul edilir.',
