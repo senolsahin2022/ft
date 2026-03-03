@@ -40,6 +40,7 @@ export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }:
     { key: 'squad', label: 'Kadro Derinliği', description: 'Yedek kulübesi zenginliği ve alternatif oyuncu kalitesi' },
     { key: 'injury', label: 'Sakatlık Etkisi', description: 'Eksik oyuncuların ve yıldız sakatlıklarının takıma darbesi' },
     { key: 'homeAway', label: 'Saha Avantajı', description: 'Ev sahibi/deplasman performans farkları' },
+    { key: 'h2h', label: 'H2H Analizi', description: 'İki takımın geçmişteki kafa kafaya maç sonuçlarının psikolojik etkisi' },
     { key: 'discipline', label: 'Disiplin/Zakat', description: 'Kart cezaları ve fair-play puanının etkisi' },
   ];
 
