@@ -37,7 +37,7 @@ interface Fixture {
     home: { id: number; name: string; logo: string };
     away: { id: number; name: string; logo: string };
   };
-  league: { round: string; season?: number; id?: number };
+  league: { round: string; season?: number; id?: number; name?: string };
 }
 
 interface PredictionResult {
@@ -63,6 +63,12 @@ interface PredictionResult {
       homeInjuries: any[];
       awayInjuries: any[];
       h2h: any[];
+      referee?: {
+        name: string;
+        lastMatches: any[];
+      };
+      venue?: any;
+      weather?: any;
     };
   }
 
@@ -77,6 +83,7 @@ interface IntelligenceReport {
   formScore: number;
   homeAwayScore: number;
   disciplineScore: number;
+  giantKillerScore: number;
   overallScore: number;
   signals: Signal[];
   riskFactors: RiskFactor[];
@@ -160,7 +167,7 @@ function IntelligenceCard({ report, isHome }: { report: IntelligenceReport; isHo
   const radarData = [
     { subject: 'Form', A: report.formScore },
     { subject: 'Moral', A: report.moraleScore },
-    { subject: 'Mali', A: report.financialScore },
+    { subject: 'Zorluk', A: report.giantKillerScore },
     { subject: 'Teknik Dir.', A: report.coachStabilityScore },
     { subject: 'Kadro', A: report.squadDepthScore },
     { subject: 'Disiplin', A: report.disciplineScore },
@@ -205,6 +212,7 @@ function IntelligenceCard({ report, isHome }: { report: IntelligenceReport; isHo
 
       <div className="space-y-1 mb-3">
         <ScoreBar value={report.moraleScore} label="Moral" color="bg-purple-500" />
+        <ScoreBar value={report.giantKillerScore} label="Zorluk Derecesi" color="bg-cyan-500" />
         <ScoreBar value={report.financialScore} label="Mali Sağlık" color="bg-green-500" />
         <ScoreBar value={report.coachStabilityScore} label="Teknik Direktör" color="bg-blue-500" />
         <ScoreBar value={report.injuryImpactScore} label="Sakatlık Durumu" color="bg-orange-500" />
@@ -839,6 +847,11 @@ function AnalysisLogicDetail() {
       icon: <Brain className="text-purple-400" size={14} />,
     },
     {
+      title: 'Zorluk Derecesi (Giant Killer)',
+      description: 'Takımların ligin devlerine (ilk 5) karşı gösterdiği performans otomatik olarak analiz edilir. Devlerden puan alan takımların "dişli" katsayısı artırılır.',
+      icon: <Zap className="text-cyan-400" size={14} />,
+    },
+    {
       title: 'H2H (Kafa Kafaya) Psikolojik Üstünlük',
       description: 'İki takım arasındaki son 10 maçın sonuçları, "psikolojik katsayı" olarak xG değerine eklenir. Eğer H2H devre dışı bırakılırsa bu katsayı nötr kabul edilir.',
       icon: <RefreshCw className="text-green-400" size={14} />,
@@ -847,11 +860,6 @@ function AnalysisLogicDetail() {
       title: 'Disiplin ve Saha Faktörü',
       description: 'Hakemin kart çıkarma eğilimi ve stadyumun atmosferi, özellikle deplasman takımının disiplin skoru ve oyun içi direncini %7-10 oranında etkiler.',
       icon: <Shield className="text-yellow-400" size={14} />,
-    },
-    {
-      title: 'Olasılık Matrisi ve Skor Tahmini',
-      description: 'Tüm katsayılar birleştirilerek 0-0\'dan 6-6\'ya kadar tüm skor ihtimalleri hesaplanır ve en yüksek olasılıklı sonuçlar sunulur.',
-      icon: <Activity className="text-cyan-400" size={14} />,
     },
     {
       title: 'Değer Bahis (Value Bet) Tespiti',
@@ -1214,7 +1222,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="flex gap-2 flex-wrap justify-center">
-                  {['Finansal', 'Moral', 'Kadro', 'Koç', 'H2H', 'Poisson'].map((l) => (
+                  {['Finansal', 'Moral', 'Kadro', 'Koç', 'H2H', 'Zorluk'].map((l) => (
                     <span key={l} className="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full animate-pulse">
                       {l}
                     </span>
@@ -1302,8 +1310,6 @@ export default function HomePage() {
               </motion.div>
             )}
           </div>
-
-
 
       {/* Footer */}
       <footer className="border-t border-gray-800 py-4 mt-8">
