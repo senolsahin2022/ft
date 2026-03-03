@@ -112,46 +112,52 @@ function applyIntelligenceModifier(
 ): number {
   let modifier = 1.0;
 
-  // Morale impact (base 0.20)
+  // Morale impact
   const moraleImpact = (weights.morale / DEFAULT_WEIGHTS.morale);
   if (intelligence.moraleScore > 75) modifier *= (1 + 0.15 * moraleImpact);
   else if (intelligence.moraleScore > 60) modifier *= (1 + 0.05 * moraleImpact);
   else if (intelligence.moraleScore < 40) modifier *= (1 - 0.15 * moraleImpact);
   else if (intelligence.moraleScore < 25) modifier *= (1 - 0.25 * moraleImpact);
 
-  // Financial impact (base 0.10)
+  // Financial impact
   const financialImpact = (weights.financial / DEFAULT_WEIGHTS.financial);
   if (intelligence.financialScore < 40) modifier *= (1 - 0.12 * financialImpact);
   else if (intelligence.financialScore < 55) modifier *= (1 - 0.06 * financialImpact);
 
-  // Coach instability (base 0.11)
+  // Coach instability
   const coachImpact = (weights.coach / DEFAULT_WEIGHTS.coach);
   if (intelligence.coachStabilityScore < 40) modifier *= (1 - 0.10 * coachImpact);
   else if (intelligence.coachStabilityScore > 80) modifier *= (1 + 0.08 * coachImpact);
 
-  // Squad depth impact (base 0.10)
+  // Squad depth impact
   const squadImpact = (weights.squad / DEFAULT_WEIGHTS.squad);
   if (intelligence.squadDepthScore > 80) modifier *= (1 + 0.08 * squadImpact);
   else if (intelligence.squadDepthScore < 40) modifier *= (1 - 0.12 * squadImpact);
 
-  // Injury impact (base 0.10)
+  // Injury impact
   const injuryImpact = (weights.injury / DEFAULT_WEIGHTS.injury);
   if (intelligence.injuryImpactScore < 40) modifier *= (1 - 0.20 * injuryImpact);
   else if (intelligence.injuryImpactScore < 60) modifier *= (1 - 0.10 * injuryImpact);
 
-  // Discipline (base 0.08)
+  // Discipline
   const disciplineImpact = (weights.discipline / DEFAULT_WEIGHTS.discipline);
   if (intelligence.disciplineScore < 50) modifier *= (1 - 0.07 * disciplineImpact);
 
-  // Form impact (base 0.11)
+  // Form impact
   const formImpact = (weights.form / DEFAULT_WEIGHTS.form);
   if (intelligence.formScore > 75) modifier *= (1 + 0.12 * formImpact);
   else if (intelligence.formScore < 35) modifier *= (1 - 0.12 * formImpact);
 
-  // Home/Away impact (base 0.10)
+  // Home/Away impact
   const homeAwayImpact = (weights.homeAway / DEFAULT_WEIGHTS.homeAway);
   if (intelligence.homeAwayScore > 70) modifier *= (1 + 0.10 * homeAwayImpact);
   else if (intelligence.homeAwayScore < 30) modifier *= (1 - 0.10 * homeAwayImpact);
+
+  // Giant Killer impact
+  const giantKillerImpact = (weights.giantKiller / DEFAULT_WEIGHTS.giantKiller);
+  if (intelligence.giantKillerScore > 75) modifier *= (1 + 0.15 * giantKillerImpact);
+  else if (intelligence.giantKillerScore > 60) modifier *= (1 + 0.05 * giantKillerImpact);
+  else if (intelligence.giantKillerScore < 40) modifier *= (1 - 0.10 * giantKillerImpact);
 
   return Math.max(0.2, baseXG * modifier);
 }
@@ -171,10 +177,7 @@ function analyzeH2H(
     return { homeAdvantage: 0, awayAdvantage: 0, summary: 'H2H verisi şu an sağlanamıyor (Gelişmiş analize dahil edilmedi)' };
   }
 
-  // homeTeamId = current fixture's home team; awayTeamId = current fixture's away team
-  // In H2H history, either team could have been home or away — track by team id
   let homeTeamWins = 0, awayTeamWins = 0, draws = 0;
-  // Sort by date descending to guarantee most recent matches first
   const sorted = [...h2hFixtures].sort(
     (a, b) => new Date(b.fixture.date).getTime() - new Date(a.fixture.date).getTime()
   );
@@ -224,7 +227,6 @@ function findValueBet(
 ): ValueBet | null {
   if (!odds?.length) return null;
 
-  // Find a bookmaker that has bets (API-Football sometimes returns empty bookmakers)
   const bookmaker = odds[0]?.bookmakers?.find((b: any) => b.bets?.length > 0) || odds[0]?.bookmakers?.[0];
   if (!bookmaker || !bookmaker.bets) return null;
 
@@ -240,7 +242,6 @@ function findValueBet(
 
   const opportunities: ValueBet[] = [];
 
-  // 1. Match Winner
   const homeOdd = findOdd('Match Winner', 'Home');
   const drawOdd = findOdd('Match Winner', 'Draw');
   const awayOdd = findOdd('Match Winner', 'Away');
@@ -249,21 +250,18 @@ function findValueBet(
   if (drawOdd > 1) opportunities.push({ market: 'Maç Kazananı', selection: 'Beraberlik', reason: `Beraberlik için piyasa fiyatı avantajlı (Oran: ${drawOdd.toFixed(2)})`, confidence: 0, value: probs.draw * drawOdd - 1 });
   if (awayOdd > 1) opportunities.push({ market: 'Maç Kazananı', selection: 'Deplasman', reason: `Deplasman galibiyeti için piyasa fiyatı avantajlı (Oran: ${awayOdd.toFixed(2)})`, confidence: 0, value: probs.awayWin * awayOdd - 1 });
 
-  // 2. Over/Under 2.5
   const overOdd = findOdd('Goals Over/Under', 'Over 2.5');
   const underOdd = findOdd('Goals Over/Under', 'Under 2.5');
 
   if (overOdd > 1) opportunities.push({ market: '2.5 Alt/Üst', selection: 'Üst', reason: `2.5 Üst için piyasa fiyatı avantajlı (Oran: ${overOdd.toFixed(2)})`, confidence: 0, value: probs.over25 * overOdd - 1 });
   if (underOdd > 1) opportunities.push({ market: '2.5 Alt/Üst', selection: 'Alt', reason: `2.5 Alt için piyasa fiyatı avantajlı (Oran: ${underOdd.toFixed(2)})`, confidence: 0, value: probs.under25 * underOdd - 1 });
 
-  // 3. Both Teams to Score
   const bttsYesOdd = findOdd('Both Teams Score', 'Yes');
   const bttsNoOdd = findOdd('Both Teams Score', 'No');
 
   if (bttsYesOdd > 1) opportunities.push({ market: 'Karşılıklı Gol', selection: 'Var', reason: `KG Var seçeneği piyasa ortalamasının üzerinde (Oran: ${bttsYesOdd.toFixed(2)})`, confidence: 0, value: probs.btts * bttsYesOdd - 1 });
   if (bttsNoOdd > 1) opportunities.push({ market: 'Karşılıklı Gol', selection: 'Yok', reason: `KG Yok seçeneği piyasa ortalamasının üzerinde (Oran: ${bttsNoOdd.toFixed(2)})`, confidence: 0, value: probs.noBtts * bttsNoOdd - 1 });
 
-  // 4. Double Chance
   const dc1XOdd = findOdd('Double Chance', 'Home/Draw') || findOdd('Double Chance', '1X');
   const dcX2Odd = findOdd('Double Chance', 'Draw/Away') || findOdd('Double Chance', 'X2');
   const dc12Odd = findOdd('Double Chance', 'Home/Away') || findOdd('Double Chance', '12');
@@ -272,14 +270,12 @@ function findValueBet(
   if (dcX2Odd > 1) opportunities.push({ market: 'Çifte Şans', selection: 'X2 (Beraberlik veya Deplasman)', reason: `Çifte şans (X2) için piyasa fiyatı çok cazip (Oran: ${dcX2Odd.toFixed(2)})`, confidence: 0, value: (probs.awayWin + probs.draw) * dcX2Odd - 1 });
   if (dc12Odd > 1) opportunities.push({ market: 'Çifte Şans', selection: '12 (Ev Sahibi veya Deplasman)', reason: `Maçın berabere bitmeyeceği beklentisi piyasada karşılık buluyor (Oran: ${dc12Odd.toFixed(2)})`, confidence: 0, value: (probs.homeWin + probs.awayWin) * dc12Odd - 1 });
 
-  // Filter valid opportunities (value > 5%) and sort by value desc
   const bestOpp = opportunities
     .filter(o => (o as any).value >= 0.05)
     .sort((a, b) => (b as any).value - (a as any).value)[0];
 
   if (!bestOpp) return null;
 
-  // Calculate confidence based on value and probability
   const val = (bestOpp as any).value;
   bestOpp.confidence = Math.min(95, Math.round(val * 100 + 50));
 
@@ -368,7 +364,6 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   // H2H adjustment
   const h2h = analyzeH2H(includeH2H ? input.h2hFixtures : [], homeTeamId, awayTeamId);
   
-  // If H2H is disabled, show it in the summary
   if (!includeH2H) {
     h2h.summary = 'H2H ANALİZİ DEVRE DIŞI BIRAKILDI';
   }
@@ -385,13 +380,11 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
 
       const comparison = input.apiPrediction.comparison;
       if (comparison) {
-        // API attack % — normalize so they sum to 1.0
         const rawHome = parseFloat(comparison.att?.home?.replace('%', '') || '50');
         const rawAway = parseFloat(comparison.att?.away?.replace('%', '') || '50');
         const total = rawHome + rawAway || 100;
-        const homeAttackShare = rawHome / total; // 0–1, sums to 1 with awayAttackShare
+        const homeAttackShare = rawHome / total;
         const awayAttackShare = rawAway / total;
-        // Blend: 70% kendi xG + 30% API attack yönlendirmesi
         homeXG = homeXG * 0.70 + homeXG * (homeAttackShare * 2) * 0.30;
         awayXG = awayXG * 0.70 + awayXG * (awayAttackShare * 2) * 0.30;
       }
@@ -415,7 +408,6 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
     }
   }
 
-  // Normalize to 100% (matrix truncates at maxGoals so total < 1)
   const totalProb = homeWinProb + drawProb + awayWinProb;
   if (totalProb > 0) {
     homeWinProb /= totalProb;
@@ -424,23 +416,17 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   }
 
   const predictedScore = getScoreFromMatrix(scoreMatrix);
-
   const maxProb = Math.max(homeWinProb, drawProb, awayWinProb);
 
-    // Confidence: veri kalitesi + olasılık dominasyonu
-    // dataQuality 0-5 arası; maxProb ne kadar yüksekse o kadar emin
     const dataQuality =
       (input.homeTeamStats ? 1 : 0) +
       (input.awayTeamStats ? 1 : 0) +
       (input.homeCoach?.length ? 1 : 0) +
       (input.awayCoach?.length ? 1 : 0) +
       (input.h2hFixtures?.length ? 1 : 0);
-    // maxProb 0.33 (tam eşit) → 0.70+ (baskın favori)
-    // normalize etmeden önce 0.33'ü taban al
-    const probStrength = Math.max(0, (maxProb - 0.33) / 0.67); // 0–1
+    const probStrength = Math.max(0, (maxProb - 0.33) / 0.67);
     const confidence = Math.round(probStrength * 60 + (dataQuality / 5) * 35 + 30);
 
-  // Recommendation
   let recommendation = '';
   if (homeWinProb > 0.5) recommendation = `${homeTeamName} Galibiyeti`;
   else if (awayWinProb > 0.5) recommendation = `${awayTeamName} Galibiyeti`;
@@ -448,7 +434,6 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   else if (awayWinProb > 0.4) recommendation = `${awayTeamName} Galibiyeti veya Beraberlik`;
   else recommendation = 'Beraberlik veya Yakın Maç';
 
-  // Key factors
   const keyFactors: string[] = [h2h.summary];
 
   const highImpactSignals = [
@@ -460,7 +445,6 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
 
   highImpactSignals.forEach((s) => keyFactors.push(`[${s.type === 'negative' ? '⚠' : 'ℹ'}] ${s.message}`));
 
-  // Advanced advice
   let advancedAdvice = '';
   const homeOverall = homeIntelligence.overallScore;
   const awayOverall = awayIntelligence.overallScore;
