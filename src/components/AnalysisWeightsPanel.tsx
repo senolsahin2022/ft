@@ -36,7 +36,7 @@ export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }:
     { key: 'morale', label: 'Takım Morali', description: 'Son maçlardaki galibiyet/mağlubiyet serilerinin etkisi' },
     { key: 'form', label: 'Genel Form', description: 'Takımın son 5 maçtaki puan ortalaması ve gol gücü' },
     { key: 'coach', label: 'Teknik Direktör', description: 'Hocanın görev süresi, tecrübesi ve başarı oranı' },
-    { key: 'giantKiller', label: 'Zorluk Derecesi', description: 'Takımın ligin devlerine (top 5) karşı gösterdiği performans katsayısı' },
+    { key: 'giantKiller', label: 'Dev Katili (Zorluk)', description: 'Takımın ligin devlerine (top 5) karşı gösterdiği performans katsayısı' },
     { key: 'financial', label: 'Mali Sağlık', description: 'Transfer harcamaları ve lig pozisyonuna göre ekonomik durum' },
     { key: 'squad', label: 'Kadro Derinliği', description: 'Yedek kulübesi zenginliği ve alternatif oyuncu kalitesi' },
     { key: 'injury', label: 'Sakatlık Etkisi', description: 'Eksik oyuncuların ve yıldız sakatlıklarının takıma darbesi' },
