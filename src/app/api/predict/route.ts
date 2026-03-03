@@ -174,6 +174,7 @@ export async function GET(req: NextRequest) {
       refereeMatches,
       weather,
       includeH2H,
+      weights,
     });
 
     return NextResponse.json({ prediction, fixture, apiStatuses });
