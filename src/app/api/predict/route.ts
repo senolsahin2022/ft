@@ -17,10 +17,21 @@ import { generatePrediction } from '@/lib/prediction-engine';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const fixtureId = searchParams.get('fixtureId');
-  const league = searchParams.get('league');
-  const season = searchParams.get('season');
-  const includeH2H = searchParams.get('includeH2H') !== 'false';
+    const fixtureId = searchParams.get('fixtureId');
+    const league = searchParams.get('league');
+    const season = searchParams.get('season');
+    const includeH2H = searchParams.get('includeH2H') !== 'false';
+    const weightsParam = searchParams.get('weights');
+    let weights = undefined;
+
+    if (weightsParam) {
+      try {
+        weights = JSON.parse(weightsParam);
+      } catch (e) {
+        console.error('Weights parse error:', e);
+      }
+    }
+
 
   if (!fixtureId || !league || !season) {
     return NextResponse.json({ error: 'fixtureId, league, season gerekli' }, { status: 400 });
