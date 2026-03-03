@@ -1,7 +1,7 @@
 /**
  * FOOTBALL INTELLIGENCE ENGINE
  * Analyzes: Financial Health, Salary Payments, Zakat/Penalties,
- * Team Morale, Coach Stability, Squad Depth, Injury Impact, Transfer Activity
+ * Team Morale, Coach Stability, Squad Depth, Injury Impact, Transfer Activity, Giant Killer Performance
  */
 
 export interface IntelligenceReport {
@@ -15,6 +15,7 @@ export interface IntelligenceReport {
   formScore: number;            // 0-100
   homeAwayScore: number;        // 0-100
   disciplineScore: number;      // 0-100 (penalties, red cards, zakat-style fairplay)
+  giantKillerScore: number;     // 0-100 (performance against league giants)
   overallScore: number;         // weighted average
   signals: IntelligenceSignal[];
   riskFactors: RiskFactor[];
@@ -31,18 +32,20 @@ export interface AnalysisWeights {
   form: number;
   homeAway: number;
   h2h: number;
+  giantKiller: number;
 }
 
 export const DEFAULT_WEIGHTS: AnalysisWeights = {
   financial: 0.10,
-  morale: 0.20,
+  morale: 0.16,
   coach: 0.11,
   squad: 0.10,
   injury: 0.10,
-  discipline: 0.08,
-  form: 0.11,
+  discipline: 0.05,
+  form: 0.10,
   homeAway: 0.10,
   h2h: 0.10,
+  giantKiller: 0.08,
 };
 
 export interface IntelligenceSignal {
@@ -675,6 +678,81 @@ export function analyzeForm(teamStats: any, isHome: boolean): {
   };
 }
 
+// ─── GIANT KILLER ANALYSIS ────────────────────────────────────────────────────
+
+export function analyzeGiantKiller(
+  recentFixtures: any[],
+  standings: any[],
+  teamId: number
+): { score: number; signals: IntelligenceSignal[] } {
+  const signals: IntelligenceSignal[] = [];
+  let score = 50; // baseline
+
+  const allGroups: any[] = standings?.[0]?.league?.standings || [];
+  const flatStandings: any[] = allGroups.flat();
+  
+  // Identify "Giants" - top 5 teams
+  const giants = flatStandings
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 5)
+    .map((s) => s.team?.id);
+
+  if (giants.length === 0) return { score, signals };
+
+  const matchesAgainstGiants = recentFixtures?.filter((f) => {
+    const isHome = f.teams?.home?.id === teamId;
+    const opponentId = isHome ? f.teams?.away?.id : f.teams?.home?.id;
+    return giants.includes(opponentId) && f.fixture?.status?.short === 'FT';
+  }) || [];
+
+  if (matchesAgainstGiants.length === 0) {
+     signals.push({
+      type: 'neutral',
+      category: 'Zorluk Derecesi',
+      message: 'Son maçlarda ligin devleriyle karşılaşmadı',
+      weight: 0.3,
+    });
+    return { score, signals };
+  }
+
+  let giantPoints = 0;
+  matchesAgainstGiants.forEach((f) => {
+    const isHome = f.teams?.home?.id === teamId;
+    const teamGoals = isHome ? (f.goals?.home ?? 0) : (f.goals?.away ?? 0);
+    const opponentGoals = isHome ? (f.goals?.away ?? 0) : (f.goals?.home ?? 0);
+
+    if (teamGoals > opponentGoals) giantPoints += 3;
+    else if (teamGoals === opponentGoals) giantPoints += 1;
+  });
+
+  const maxPossiblePoints = matchesAgainstGiants.length * 3;
+  const performanceRatio = giantPoints / maxPossiblePoints;
+
+  // Baseline 40, up to 100 for perfect performance against giants
+  score = 40 + (performanceRatio * 60);
+
+  const isGiant = giants.includes(teamId);
+  const category = isGiant ? 'Derbi Performansı' : 'Dev Katili';
+
+  if (performanceRatio > 0.6) {
+    signals.push({
+      type: 'positive',
+      category: category,
+      message: `${isGiant ? 'Büyük maçlarda' : 'Büyük takımlara karşı'} dirençli (%${Math.round(performanceRatio * 100)} puan verimi) - Dişli bir takım`,
+      weight: 0.9,
+    });
+  } else if (performanceRatio < 0.2) {
+     signals.push({
+      type: 'negative',
+      category: isGiant ? 'Büyük Maç Zafiyeti' : 'Büyük Maç Kaybı',
+      message: `${isGiant ? 'Zirve yarışındaki rakiplerine' : 'Ligin devlerine'} karşı puan almakta zorlanıyor`,
+      weight: 0.6,
+    });
+  }
+
+  return { score: Math.round(score), signals };
+}
+
 // ─── MASTER INTELLIGENCE BUILDER ─────────────────────────────────────────────
 
 export function buildIntelligenceReport(
@@ -699,6 +777,7 @@ export function buildIntelligenceReport(
   const squad = analyzeSquadDepth(data.squad, data.injuries, data.players);
   const discipline = analyzeDiscipline(data.teamStats, data.players);
   const formAnalysis = analyzeForm(data.teamStats, isHome);
+  const giantKiller = analyzeGiantKiller(data.recentFixtures, data.standings, teamId);
 
   const allSignals: IntelligenceSignal[] = [
     ...financial.signals,
@@ -707,6 +786,7 @@ export function buildIntelligenceReport(
     ...squad.signals,
     ...discipline.signals,
     ...formAnalysis.signals,
+    ...giantKiller.signals,
   ];
 
   const allRisks: RiskFactor[] = [...financial.risks, ...coach.risks];
@@ -730,7 +810,8 @@ export function buildIntelligenceReport(
       injuryImpact               * weights.injury +
       discipline.score           * weights.discipline +
       formAnalysis.formScore     * weights.form +
-      formAnalysis.homeAwayScore * weights.homeAway;
+      formAnalysis.homeAwayScore * weights.homeAway +
+      giantKiller.score          * weights.giantKiller;
 
   return {
     teamId,
@@ -741,8 +822,9 @@ export function buildIntelligenceReport(
     squadDepthScore: squad.score,
       injuryImpactScore: injuryImpact,
     formScore: formAnalysis.formScore,
-    homeAwayScore: formAnalysis.homeAwayScore,
+    homeAwayScore: homeAwayScore,
     disciplineScore: discipline.score,
+    giantKillerScore: giantKiller.score,
     overallScore: Math.max(0, Math.min(100, overallScore)),
     signals: allSignals,
     riskFactors: allRisks,
