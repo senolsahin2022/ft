@@ -9,6 +9,8 @@ import {
   IntelligenceReport,
   PredictionResult,
   ValueBet,
+  AnalysisWeights,
+  DEFAULT_WEIGHTS,
 } from './intelligence-engine';
 
 // ─── POISSON DISTRIBUTION ─────────────────────────────────────────────────────
