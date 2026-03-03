@@ -23,15 +23,26 @@ async function apiFetch(endpoint: string, params: Record<string, string | number
 
       const data = await res.json();
 
-      if (!data.response) {
+      if (!data.response && (!data.errors || Object.keys(data.errors).length === 0)) {
         throw new Error(`Invalid response format from ${endpoint}`);
       }
 
-        if (Array.isArray(data.response) && data.response.length === 0 && attempt < retries) {
-          console.warn(`[ScoutAI] Empty response for ${endpoint} (Attempt ${attempt}/${retries}). Retrying in 1s...`);
-          await sleep(1000);
-          continue;
+      if (data.errors && Object.keys(data.errors).length > 0 && attempt < retries) {
+        const errorMsg = JSON.stringify(data.errors);
+        console.warn(`[ScoutAI] API Error for ${endpoint} (Attempt ${attempt}/${retries}): ${errorMsg}. Retrying...`);
+        await sleep(1000 * attempt);
+        continue;
+      }
+
+      if (Array.isArray(data.response) && data.response.length === 0 && attempt < retries) {
+        // Only retry for critical endpoints if they are empty
+        const criticalEndpoints = ['/standings', '/fixtures', '/predictions', '/leagues'];
+        if (criticalEndpoints.some(e => endpoint.includes(e))) {
+           console.warn(`[ScoutAI] Empty response for critical endpoint ${endpoint} (Attempt ${attempt}/${retries}). Retrying...`);
+           await sleep(1500 * attempt);
+           continue;
         }
+      }
 
       return data.response;
     } catch (err: any) {
