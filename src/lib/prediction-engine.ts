@@ -293,6 +293,7 @@ export interface PredictionInput {
   venueInfo?: any;
   weather?: any;
   includeH2H?: boolean;
+  weights?: AnalysisWeights;
 }
 
 export function generatePrediction(input: PredictionInput): PredictionResult {
@@ -301,6 +302,7 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   const homeTeamName = input.fixture?.teams?.home?.name || 'Ev Sahibi';
   const awayTeamName = input.fixture?.teams?.away?.name || 'Deplasman';
   const includeH2H = input.includeH2H !== false; // Default to true
+  const weights = input.weights || DEFAULT_WEIGHTS;
 
   // Build intelligence reports
   const homeIntelligence = buildIntelligenceReport(homeTeamId, homeTeamName, true, {
@@ -312,7 +314,7 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
     squad: input.homeSquad,
     players: input.homePlayers,
     recentFixtures: input.homeRecentFixtures,
-  });
+  }, weights);
 
   const awayIntelligence = buildIntelligenceReport(awayTeamId, awayTeamName, false, {
     teamStats: input.awayTeamStats,
@@ -323,7 +325,7 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
     squad: input.awaySquad,
     players: input.awayPlayers,
     recentFixtures: input.awayRecentFixtures,
-  });
+  }, weights);
 
   // Calculate base xG from stats, fallback to recent fixtures
   let homeXG = calculateExpectedGoals(
