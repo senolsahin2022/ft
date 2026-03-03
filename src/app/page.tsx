@@ -1190,9 +1190,17 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right: Prediction */}
-          <div className="lg:col-span-1">
-            {loading && (
+            {/* Right: Prediction */}
+            <div className="lg:col-span-1">
+              <AnalysisWeightsPanel
+                weights={weights}
+                onChange={setWeights}
+                onApply={() => selectedFixture && fetchPrediction(selectedFixture, includeH2H, weights)}
+                isApplying={loading}
+              />
+
+              {loading && (
+
               <div className="bg-gray-900 border border-gray-700 rounded-xl p-8 flex flex-col items-center justify-center gap-4">
                 <div className="relative w-16 h-16">
                   <div className="absolute inset-0 border-4 border-gray-700 rounded-full" />
