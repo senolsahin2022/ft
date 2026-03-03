@@ -21,6 +21,28 @@ export interface IntelligenceReport {
   strengths: string[];
 }
 
+export interface AnalysisWeights {
+  financial: number;
+  morale: number;
+  coach: number;
+  squad: number;
+  injury: number;
+  discipline: number;
+  form: number;
+  homeAway: number;
+}
+
+export const DEFAULT_WEIGHTS: AnalysisWeights = {
+  financial: 0.12,
+  morale: 0.22,
+  coach: 0.13,
+  squad: 0.12,
+  injury: 0.11,
+  discipline: 0.08,
+  form: 0.12,
+  homeAway: 0.10,
+};
+
 export interface IntelligenceSignal {
   type: 'positive' | 'negative' | 'neutral' | 'warning';
   category: string;
