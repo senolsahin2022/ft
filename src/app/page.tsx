@@ -22,6 +22,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { AnalysisWeightsPanel } from '@/components/AnalysisWeightsPanel';
+import { AnalysisWeights, DEFAULT_WEIGHTS } from '@/lib/intelligence-engine';
 
 interface League {
   league: { id: number; name: string; logo: string; country: string };
