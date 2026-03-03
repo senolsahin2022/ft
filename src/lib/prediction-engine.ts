@@ -326,12 +326,20 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
     input.awayRecentFixtures, input.homeRecentFixtures, awayTeamId, homeTeamId
   );
 
-  // Home advantage boost
-  homeXG *= 1.1;
+  // Home advantage boost - scaled by weights
+  const homeAdvantageWeightRatio = weights.homeAway / DEFAULT_WEIGHTS.homeAway;
+  homeXG *= (1 + 0.10 * homeAdvantageWeightRatio);
 
   // Apply intelligence modifiers
   homeXG = applyIntelligenceModifier(homeXG, homeIntelligence, weights);
   awayXG = applyIntelligenceModifier(awayXG, awayIntelligence, weights);
+
+  // Cross-team suppression (strong team reduces opponent xG)
+  const homeOverallImpact = (homeIntelligence.overallScore - 50) / 100;
+  const awayOverallImpact = (awayIntelligence.overallScore - 50) / 100;
+  
+  if (homeOverallImpact > 0) awayXG *= (1 - homeOverallImpact * 0.2);
+  if (awayOverallImpact > 0) homeXG *= (1 - awayOverallImpact * 0.2);
 
   // H2H adjustment
   const h2h = analyzeH2H(includeH2H ? input.h2hFixtures : [], homeTeamId, awayTeamId);
@@ -341,8 +349,8 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   }
 
   const h2hWeightImpact = weights.h2h / DEFAULT_WEIGHTS.h2h;
-  homeXG *= 1 + (h2h.homeAdvantage * h2hWeightImpact) / 100;
-  awayXG *= 1 + (h2h.awayAdvantage * h2hWeightImpact) / 100;
+  homeXG *= (1 + (h2h.homeAdvantage * h2hWeightImpact) / 100);
+  awayXG *= (1 + (h2h.awayAdvantage * h2hWeightImpact) / 100);
 
     // Blend with API prediction if available
     if (input.apiPrediction?.predictions) {
