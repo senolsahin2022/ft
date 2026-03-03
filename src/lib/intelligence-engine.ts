@@ -30,17 +30,19 @@ export interface AnalysisWeights {
   discipline: number;
   form: number;
   homeAway: number;
+  h2h: number;
 }
 
 export const DEFAULT_WEIGHTS: AnalysisWeights = {
-  financial: 0.12,
-  morale: 0.22,
-  coach: 0.13,
-  squad: 0.12,
-  injury: 0.11,
+  financial: 0.10,
+  morale: 0.20,
+  coach: 0.11,
+  squad: 0.10,
+  injury: 0.10,
   discipline: 0.08,
-  form: 0.12,
+  form: 0.11,
   homeAway: 0.10,
+  h2h: 0.10,
 };
 
 export interface IntelligenceSignal {
