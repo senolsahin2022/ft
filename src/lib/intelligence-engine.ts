@@ -813,21 +813,22 @@ export function buildIntelligenceReport(
       formAnalysis.homeAwayScore * weights.homeAway +
       giantKiller.score          * weights.giantKiller;
 
-  return {
-    teamId,
-    teamName,
-    financialScore: financial.score,
-    moraleScore: morale.score,
-    coachStabilityScore: coach.score,
-    squadDepthScore: squad.score,
-      injuryImpactScore: injuryImpact,
-    formScore: formAnalysis.formScore,
-    homeAwayScore: homeAwayScore,
-    disciplineScore: discipline.score,
-    giantKillerScore: giantKiller.score,
-    overallScore: Math.max(0, Math.min(100, overallScore)),
-    signals: allSignals,
-    riskFactors: allRisks,
-    strengths,
-  };
-}
+    return {
+      teamId,
+      teamName,
+      financialScore: financial.score,
+      moraleScore: morale.score,
+      coachStabilityScore: coach.score,
+      squadDepthScore: squad.score,
+        injuryImpactScore: injuryImpact,
+      formScore: formAnalysis.formScore,
+      homeAwayScore: formAnalysis.homeAwayScore,
+      disciplineScore: discipline.score,
+      giantKillerScore: giantKiller.score,
+      overallScore: Math.max(0, Math.min(100, overallScore)),
+      signals: allSignals,
+      riskFactors: allRisks,
+      strengths,
+    };
+  }
+
