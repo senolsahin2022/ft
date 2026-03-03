@@ -373,8 +373,9 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
     h2h.summary = 'H2H ANALİZİ DEVRE DIŞI BIRAKILDI';
   }
 
-  homeXG *= 1 + h2h.homeAdvantage / 100;
-  awayXG *= 1 + h2h.awayAdvantage / 100;
+  const h2hWeightImpact = weights.h2h / DEFAULT_WEIGHTS.h2h;
+  homeXG *= 1 + (h2h.homeAdvantage * h2hWeightImpact) / 100;
+  awayXG *= 1 + (h2h.awayAdvantage * h2hWeightImpact) / 100;
 
     // Blend with API prediction if available
     if (input.apiPrediction?.predictions) {
