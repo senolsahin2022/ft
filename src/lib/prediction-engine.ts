@@ -347,8 +347,8 @@ export function generatePrediction(input: PredictionInput): PredictionResult {
   homeXG *= 1.1;
 
   // Apply intelligence modifiers
-  homeXG = applyIntelligenceModifier(homeXG, homeIntelligence);
-  awayXG = applyIntelligenceModifier(awayXG, awayIntelligence);
+  homeXG = applyIntelligenceModifier(homeXG, homeIntelligence, weights);
+  awayXG = applyIntelligenceModifier(awayXG, awayIntelligence, weights);
 
   // H2H adjustment
   const h2h = analyzeH2H(includeH2H ? input.h2hFixtures : [], homeTeamId, awayTeamId);
