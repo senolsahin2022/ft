@@ -900,6 +900,7 @@ export default function HomePage() {
   const [fixtures, setFixtures] = useState<Fixture[]>([]);
   const [selectedFixture, setSelectedFixture] = useState<Fixture | null>(null);
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
+  const [weights, setWeights] = useState<AnalysisWeights>(DEFAULT_WEIGHTS);
   const [apiStatuses, setApiStatuses] = useState<ApiStatus[]>([]);
   const [loading, setLoading] = useState(false);
   const [includeH2H, setIncludeH2H] = useState(true);
@@ -957,7 +958,7 @@ export default function HomePage() {
     }
   };
 
-  const fetchPrediction = async (fixture: Fixture, h2hOption = includeH2H) => {
+  const fetchPrediction = async (fixture: Fixture, h2hOption = includeH2H, currentWeights = weights) => {
     setSelectedFixture(fixture);
     setStep(3);
     setLoading(true);
@@ -967,8 +968,9 @@ export default function HomePage() {
     const leagueId = (fixture as any).league?.id ?? selectedLeague;
     const seasonYear = (fixture as any).league?.season ?? selectedSeason;
       try {
+        const weightsJson = encodeURIComponent(JSON.stringify(currentWeights));
         const res = await fetch(
-          `/api/predict?fixtureId=${fixture.fixture.id}&league=${leagueId}&season=${seasonYear}&includeH2H=${h2hOption}`
+          `/api/predict?fixtureId=${fixture.fixture.id}&league=${leagueId}&season=${seasonYear}&includeH2H=${h2hOption}&weights=${weightsJson}`
         );
         const data = await res.json();
         if (data.error) throw new Error(data.error);
