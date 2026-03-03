@@ -33,19 +33,23 @@ export interface AnalysisWeights {
   homeAway: number;
   h2h: number;
   giantKiller: number;
+  apiWinner: number;
+  apiComparison: number;
 }
 
 export const DEFAULT_WEIGHTS: AnalysisWeights = {
   financial: 0.10,
-  morale: 0.16,
-  coach: 0.11,
+  morale: 0.15,
+  coach: 0.10,
   squad: 0.10,
   injury: 0.10,
   discipline: 0.05,
   form: 0.10,
   homeAway: 0.10,
-  h2h: 0.10,
-  giantKiller: 0.08,
+  h2h: 0.08,
+  giantKiller: 0.07,
+  apiWinner: 0.05, // 5% bonus for API favorite
+  apiComparison: 0.10, // 10% influence from API comparison stats
 };
 
 export interface IntelligenceSignal {
