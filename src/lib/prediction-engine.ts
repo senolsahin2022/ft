@@ -112,54 +112,26 @@ function applyIntelligenceModifier(
 ): number {
   let modifier = 1.0;
 
-  // Morale impact
-  const moraleImpact = (weights.morale / DEFAULT_WEIGHTS.morale);
-  if (intelligence.moraleScore > 75) modifier *= (1 + 0.15 * moraleImpact);
-  else if (intelligence.moraleScore > 60) modifier *= (1 + 0.05 * moraleImpact);
-  else if (intelligence.moraleScore < 40) modifier *= (1 - 0.15 * moraleImpact);
-  else if (intelligence.moraleScore < 25) modifier *= (1 - 0.25 * moraleImpact);
+  // Helper to apply linear modifier based on score (0-100) and weight
+  const applyFactor = (score: number, weightKey: keyof AnalysisWeights, baseImpact: number) => {
+    const weightRatio = weights[weightKey] / DEFAULT_WEIGHTS[weightKey];
+    // Normalize score around 50 (0 is -1, 100 is 1)
+    const normalized = (score - 50) / 50;
+    // Apply impact scaled by weight ratio
+    modifier *= (1 + normalized * baseImpact * weightRatio);
+  };
 
-  // Financial impact
-  const financialImpact = (weights.financial / DEFAULT_WEIGHTS.financial);
-  if (intelligence.financialScore < 40) modifier *= (1 - 0.12 * financialImpact);
-  else if (intelligence.financialScore < 55) modifier *= (1 - 0.06 * financialImpact);
+  applyFactor(intelligence.moraleScore, 'morale', 0.15);
+  applyFactor(intelligence.financialScore, 'financial', 0.10);
+  applyFactor(intelligence.coachStabilityScore, 'coach', 0.08);
+  applyFactor(intelligence.squadDepthScore, 'squad', 0.10);
+  applyFactor(intelligence.injuryImpactScore, 'injury', 0.15);
+  applyFactor(intelligence.disciplineScore, 'discipline', 0.05);
+  applyFactor(intelligence.formScore, 'form', 0.12);
+  applyFactor(intelligence.homeAwayScore, 'homeAway', 0.10);
+  applyFactor(intelligence.giantKillerScore, 'giantKiller', 0.18);
 
-  // Coach instability
-  const coachImpact = (weights.coach / DEFAULT_WEIGHTS.coach);
-  if (intelligence.coachStabilityScore < 40) modifier *= (1 - 0.10 * coachImpact);
-  else if (intelligence.coachStabilityScore > 80) modifier *= (1 + 0.08 * coachImpact);
-
-  // Squad depth impact
-  const squadImpact = (weights.squad / DEFAULT_WEIGHTS.squad);
-  if (intelligence.squadDepthScore > 80) modifier *= (1 + 0.08 * squadImpact);
-  else if (intelligence.squadDepthScore < 40) modifier *= (1 - 0.12 * squadImpact);
-
-  // Injury impact
-  const injuryImpact = (weights.injury / DEFAULT_WEIGHTS.injury);
-  if (intelligence.injuryImpactScore < 40) modifier *= (1 - 0.20 * injuryImpact);
-  else if (intelligence.injuryImpactScore < 60) modifier *= (1 - 0.10 * injuryImpact);
-
-  // Discipline
-  const disciplineImpact = (weights.discipline / DEFAULT_WEIGHTS.discipline);
-  if (intelligence.disciplineScore < 50) modifier *= (1 - 0.07 * disciplineImpact);
-
-  // Form impact
-  const formImpact = (weights.form / DEFAULT_WEIGHTS.form);
-  if (intelligence.formScore > 75) modifier *= (1 + 0.12 * formImpact);
-  else if (intelligence.formScore < 35) modifier *= (1 - 0.12 * formImpact);
-
-  // Home/Away impact
-  const homeAwayImpact = (weights.homeAway / DEFAULT_WEIGHTS.homeAway);
-  if (intelligence.homeAwayScore > 70) modifier *= (1 + 0.10 * homeAwayImpact);
-  else if (intelligence.homeAwayScore < 30) modifier *= (1 - 0.10 * homeAwayImpact);
-
-  // Giant Killer impact
-  const giantKillerImpact = (weights.giantKiller / DEFAULT_WEIGHTS.giantKiller);
-  if (intelligence.giantKillerScore > 75) modifier *= (1 + 0.15 * giantKillerImpact);
-  else if (intelligence.giantKillerScore > 60) modifier *= (1 + 0.05 * giantKillerImpact);
-  else if (intelligence.giantKillerScore < 40) modifier *= (1 - 0.10 * giantKillerImpact);
-
-  return Math.max(0.2, baseXG * modifier);
+  return Math.max(0.15, baseXG * modifier);
 }
 
 // ─── H2H ANALYSIS ─────────────────────────────────────────────────────────────
