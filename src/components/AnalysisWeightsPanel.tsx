@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Settings, RefreshCw, Info } from 'lucide-react';
+import { Settings, RefreshCw, Info, Save, Trash2, ChevronDown } from 'lucide-react';
 import { AnalysisWeights, DEFAULT_WEIGHTS } from '@/lib/intelligence-engine';
 
 interface Props {
@@ -13,6 +13,20 @@ interface Props {
 
 export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }: Props) {
   const [localWeights, setLocalWeights] = useState<AnalysisWeights>(weights);
+  const [presets, setPresets] = useState<{ name: string; weights: AnalysisWeights }[]>([]);
+  const [newPresetName, setNewPresetName] = useState('');
+  const [showPresets, setShowPresets] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('scoutai_presets');
+    if (saved) {
+      try {
+        setPresets(JSON.parse(saved));
+      } catch (e) {
+        console.error('Presets could not be loaded');
+      }
+    }
+  }, []);
 
   useEffect(() => {
     setLocalWeights(weights);
@@ -27,6 +41,27 @@ export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }:
   const resetToDefault = () => {
     setLocalWeights(DEFAULT_WEIGHTS);
     onChange(DEFAULT_WEIGHTS);
+  };
+
+  const savePreset = () => {
+    if (!newPresetName.trim()) return;
+    const updated = [...presets.filter(p => p.name !== newPresetName), { name: newPresetName.trim(), weights: localWeights }];
+    setPresets(updated);
+    localStorage.setItem('scoutai_presets', JSON.stringify(updated));
+    setNewPresetName('');
+  };
+
+  const loadPreset = (preset: { name: string; weights: AnalysisWeights }) => {
+    setLocalWeights(preset.weights);
+    onChange(preset.weights);
+    setShowPresets(false);
+  };
+
+  const deletePreset = (e: React.MouseEvent, name: string) => {
+    e.stopPropagation();
+    const updated = presets.filter(p => p.name !== name);
+    setPresets(updated);
+    localStorage.setItem('scoutai_presets', JSON.stringify(updated));
   };
 
   const total = Object.values(localWeights).reduce((a, b) => a + b, 0);
@@ -47,18 +82,73 @@ export function AnalysisWeightsPanel({ weights, onChange, onApply, isApplying }:
 
   return (
     <div className="bg-gray-900 border border-gray-700 rounded-xl p-5 mb-6">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Settings size={18} className="text-blue-400" />
-          <h3 className="font-bold text-white">Analiz Ağırlık Skorları (Dinamik)</h3>
+      <div className="flex flex-col gap-4 mb-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Settings size={18} className="text-blue-400" />
+            <h3 className="font-bold text-white">Analiz Ağırlık Skorları (Dinamik)</h3>
+          </div>
+          <button
+            onClick={resetToDefault}
+            className="text-[10px] font-bold text-gray-500 hover:text-white uppercase tracking-wider flex items-center gap-1 transition-colors"
+          >
+            <RefreshCw size={10} />
+            Varsayılana Dön
+          </button>
         </div>
-        <button
-          onClick={resetToDefault}
-          className="text-[10px] font-bold text-gray-500 hover:text-white uppercase tracking-wider flex items-center gap-1 transition-colors"
-        >
-          <RefreshCw size={10} />
-          Varsayılana Dön
-        </button>
+
+        {/* Preset Management */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-gray-800/50 rounded-lg border border-gray-800">
+          <div className="relative">
+            <button
+              onClick={() => setShowPresets(!showPresets)}
+              className="w-full flex items-center justify-between bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-300 hover:border-gray-500 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <Settings size={14} className="text-gray-500" />
+                <span>{presets.length > 0 ? 'Kayıtlı Senaryolar' : 'Kayıtlı Senaryo Yok'}</span>
+              </div>
+              <ChevronDown size={14} className={`transition-transform ${showPresets ? 'rotate-180' : ''}`} />
+            </button>
+            
+            {showPresets && presets.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-gray-900 border border-gray-700 rounded-lg shadow-2xl z-20 overflow-hidden">
+                {presets.map((p) => (
+                  <button
+                    key={p.name}
+                    onClick={() => loadPreset(p)}
+                    className="w-full flex items-center justify-between px-3 py-2 text-xs text-gray-300 hover:bg-gray-800 transition-colors group"
+                  >
+                    <span>{p.name}</span>
+                    <Trash2
+                      size={12}
+                      className="text-gray-600 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={(e) => deletePreset(e, p.name)}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              placeholder="Senaryo ismi..."
+              value={newPresetName}
+              onChange={(e) => setNewPresetName(e.target.value)}
+              className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-blue-500"
+            />
+            <button
+              onClick={savePreset}
+              disabled={!newPresetName.trim()}
+              className="bg-blue-600/20 border border-blue-500/50 text-blue-400 p-2 rounded-lg hover:bg-blue-600 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              title="Senaryoyu Kaydet"
+            >
+              <Save size={16} />
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
