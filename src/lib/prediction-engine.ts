@@ -112,28 +112,35 @@ function applyIntelligenceModifier(
   intelligence: IntelligenceReport,
   weights: AnalysisWeights = DEFAULT_WEIGHTS
 ): number {
-  let modifier = 1.0;
+  let totalModifier = 0;
 
   // Helper to apply linear modifier based on score (0-100) and weight
-  const applyFactor = (score: number, weightKey: keyof AnalysisWeights, baseImpact: number) => {
-    const weightRatio = weights[weightKey] / DEFAULT_WEIGHTS[weightKey];
+  const addFactor = (score: number, weightKey: keyof AnalysisWeights, baseImpact: number) => {
+    // Check for default weight to avoid division by zero or weird ratios
+    const defaultWeight = DEFAULT_WEIGHTS[weightKey] || 0.05;
+    const weightRatio = weights[weightKey] / defaultWeight;
+    
     // Normalize score around 50 (0 is -1, 100 is 1)
     const normalized = (score - 50) / 50;
-    // Apply impact scaled by weight ratio
-    modifier *= (1 + normalized * baseImpact * weightRatio);
+    
+    // Sum impacts (additive instead of multiplicative for stability)
+    totalModifier += (normalized * baseImpact * weightRatio);
   };
 
-  applyFactor(intelligence.moraleScore, 'morale', 0.15);
-  applyFactor(intelligence.financialScore, 'financial', 0.10);
-  applyFactor(intelligence.coachStabilityScore, 'coach', 0.08);
-  applyFactor(intelligence.squadDepthScore, 'squad', 0.10);
-  applyFactor(intelligence.injuryImpactScore, 'injury', 0.15);
-  applyFactor(intelligence.disciplineScore, 'discipline', 0.05);
-  applyFactor(intelligence.formScore, 'form', 0.12);
-  applyFactor(intelligence.homeAwayScore, 'homeAway', 0.10);
-  applyFactor(intelligence.giantKillerScore, 'giantKiller', 0.18);
+  addFactor(intelligence.moraleScore, 'morale', 0.12);
+  addFactor(intelligence.financialScore, 'financial', 0.10);
+  addFactor(intelligence.coachStabilityScore, 'coach', 0.08);
+  addFactor(intelligence.squadDepthScore, 'squad', 0.10);
+  addFactor(intelligence.injuryImpactScore, 'injury', 0.15);
+  addFactor(intelligence.disciplineScore, 'discipline', 0.05);
+  addFactor(intelligence.formScore, 'form', 0.10);
+  addFactor(intelligence.homeAwayScore, 'homeAway', 0.10);
+  addFactor(intelligence.giantKillerScore, 'giantKiller', 0.15);
 
-  return Math.max(0.15, baseXG * modifier);
+  // Final xG = base * (1 + sum_of_impacts)
+  // Capping the final modifier to prevent extreme outliers
+  const safeModifier = Math.max(-0.8, Math.min(2.0, totalModifier));
+  return Math.max(0.2, baseXG * (1 + safeModifier));
 }
 
 // ─── H2H ANALYSIS ─────────────────────────────────────────────────────────────
