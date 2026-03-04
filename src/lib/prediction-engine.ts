@@ -17,12 +17,14 @@ import {
 
 function poisson(lambda: number, k: number): number {
   if (lambda <= 0) return k === 0 ? 1 : 0;
-  let result = Math.exp(-lambda);
-  for (let i = 1; i <= k; i++) result = (result * lambda) / i;
+  // Safety cap for lambda to avoid numerical issues
+  const safeLambda = Math.min(15, lambda);
+  let result = Math.exp(-safeLambda);
+  for (let i = 1; i <= k; i++) result = (result * safeLambda) / i;
   return result;
 }
 
-function buildScoreMatrix(homeLambda: number, awayLambda: number, maxGoals = 6) {
+function buildScoreMatrix(homeLambda: number, awayLambda: number, maxGoals = 8) {
   const matrix: number[][] = [];
   for (let h = 0; h <= maxGoals; h++) {
     matrix[h] = [];
